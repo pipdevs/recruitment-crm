@@ -17,6 +17,8 @@ import { Billing } from './pages/Billing';
 import { AcceptInvite } from './pages/AcceptInvite';
 import { Landing } from './pages/Landing';
 import { ResetPassword } from './pages/ResetPassword';
+import { Privacy } from './pages/Privacy';
+import { Terms } from './pages/Terms';
 import { useNavigate } from 'react-router-dom';
 
 function ProtectedApp() {
@@ -83,6 +85,8 @@ export default function App() {
       <Route path="/reset-password" element={<ResetPassword />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/signup" element={<SignUpPage />} />
+      <Route path="/privacy" element={<Privacy />} />
+      <Route path="/terms" element={<Terms />} />
       <Route path="*" element={<ProtectedApp />} />
     </Routes>
   );

@@ -5,11 +5,14 @@ import type { Database } from '../lib/database.types';
 type TaskInsert = Database['public']['Tables']['tasks']['Insert'];
 type TaskUpdate = Database['public']['Tables']['tasks']['Update'];
 
+// The assignee's name comes with every task, so the list can show who it's for.
+const SELECT = '*, assignee:profiles!assigned_to(id, full_name)';
+
 export const tasksService = {
   async getAll() {
     const { data, error } = await supabase
       .from('tasks')
-      .select('*')
+      .select(SELECT)
       .order('due_date', { ascending: true, nullsFirst: false });
     if (error) throw error;
     return data;
@@ -20,7 +23,7 @@ export const tasksService = {
     const { data, error } = await supabase
       .from('tasks')
       .insert([{ ...task, organisation_id }])
-      .select()
+      .select(SELECT)
       .single();
     if (error) throw error;
     return data;
@@ -31,7 +34,7 @@ export const tasksService = {
       .from('tasks')
       .update(task)
       .eq('id', id)
-      .select()
+      .select(SELECT)
       .single();
     if (error) throw error;
     return data;

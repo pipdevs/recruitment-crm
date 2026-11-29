@@ -11,8 +11,7 @@ import type { EntityType } from '../lib/enums';
 type Task = Database['public']['Tables']['tasks']['Row'];
 type TaskFormData = Omit<Task, 'id' | 'created_at' | 'updated_at' | 'organisation_id'>;
 
-// tasksService.getAll() selects columns only, so assignee is never populated today.
-type TaskWithAssignee = Task & { assignee?: { id: string; full_name: string } };
+type TaskWithAssignee = Awaited<ReturnType<typeof tasksService.getAll>>[number];
 
 const STATUS_COLORS: Record<string, string> = {
   Pending: 'bg-gray-100 text-gray-800',

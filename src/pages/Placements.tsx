@@ -9,7 +9,6 @@ import { supabase } from '../lib/supabase';
 import { usePlanLimits } from '../hooks/usePlanLimits';
 import { UpgradePrompt } from '../components/UpgradePrompt';
 import { COMMON_CURRENCIES, OTHER_CURRENCIES } from '../lib/pay';
-import { matchesSearch } from '../lib/search';
 
 type FeeStatus = 'Pending' | 'Invoiced' | 'Paid';
 
@@ -107,8 +106,12 @@ export function Placements() {
   };
 
   const filtered = placements.filter((p: Placement) => {
+    const matchesSearch =
+      p.candidate?.full_name.toLowerCase().includes(search.toLowerCase()) ||
+      p.job?.title.toLowerCase().includes(search.toLowerCase()) ||
+      p.company?.name.toLowerCase().includes(search.toLowerCase());
     const matchesStatus = statusFilter === 'All' || p.fee_status === statusFilter;
-    return matchesSearch(search, p.candidate?.full_name, p.job?.title, p.company?.name) && matchesStatus;
+    return matchesSearch && matchesStatus;
   });
 
   if (limits.loading) {

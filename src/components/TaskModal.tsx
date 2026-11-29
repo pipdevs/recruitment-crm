@@ -13,7 +13,7 @@ const STATUSES: TaskStatus[] = ['Pending', 'In Progress', 'Completed'];
 
 interface TaskModalProps {
   isOpen: boolean;
-  task?: Task & { assignee?: { id: string; full_name: string } };
+  task?: Task;
   onClose: () => void;
   onSubmit: (data: Omit<Task, 'id' | 'created_at' | 'updated_at' | 'organisation_id'>) => Promise<void>;
 }

@@ -24,4 +24,18 @@ export const billingService = {
     if (!response.ok) throw new Error(data.error || 'Failed to create checkout session');
     return data.url as string;
   },
+
+  async createPortalSession() {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) throw new Error('Not authenticated');
+
+    const response = await fetch(
+      `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/create-portal-session`,
+      { method: 'POST', headers: { 'Authorization': `Bearer ${session.access_token}` } }
+    );
+
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'Failed to open subscription settings');
+    return data.url as string;
+  },
 };

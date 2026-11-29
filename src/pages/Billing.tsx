@@ -23,7 +23,7 @@ const PLANS: { name: string; price: string; period: string; checkoutPlan: Checko
     features: [
       'Up to 5 users', 'Unlimited candidates', 'Unlimited jobs',
       'Full pipeline & applications', 'Placements & fee tracking',
-      'Team collaboration', 'Contacts management', 'Priority support',
+      'Team collaboration', 'Contacts management', 'Email support from the founder',
     ],
     highlighted: true,
   },
@@ -35,7 +35,7 @@ const PLANS: { name: string; price: string; period: string; checkoutPlan: Checko
     description: 'For growing agencies scaling fast.',
     features: [
       'Up to 15 users', 'Everything in Pro',
-      'Advanced reporting', 'Dedicated onboarding', 'SLA support',
+      'Help moving your data across',
     ],
     highlighted: false,
   },
@@ -63,6 +63,19 @@ export function Billing() {
     }
   };
 
+  const subscribed = !!organisation?.stripe_subscription_id;
+
+  const handleManage = async () => {
+    setLoading('manage');
+    setError('');
+    try {
+      window.location.href = await billingService.createPortalSession();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to open subscription settings');
+      setLoading(null);
+    }
+  };
+
   return (
     <div className="p-8">
       <div className="mb-8">
@@ -70,6 +83,20 @@ export function Billing() {
         <p className="text-gray-600">
           Current plan: <span className="font-semibold capitalize">{organisation?.plan ?? 'free'}</span>
         </p>
+
+        {subscribed && (
+          <>
+            <button
+              onClick={handleManage}
+              disabled={!!loading}
+              className="mt-4 rounded-lg border border-gray-300 hover:border-gray-500 px-4 py-2 text-sm font-semibold text-gray-800"
+            >
+              {loading === 'manage' ? 'Opening...' : 'Manage subscription'}
+            </button>
+            <p className="text-sm text-gray-500 mt-2">Cancel, switch plan, update your card or download invoices.</p>
+          </>
+        )}
+
       </div>
 
       {success && (
@@ -136,7 +163,7 @@ export function Billing() {
                 {plan.description}
               </p>
 
-              {checkoutPlan && !isCurrent ? (
+              {checkoutPlan && !isCurrent && !subscribed ? (
                 <button
                   onClick={() => handleUpgrade(checkoutPlan, plan.name)}
                   disabled={!!loading}
@@ -168,7 +195,7 @@ export function Billing() {
                   color: plan.highlighted ? 'white' : 'var(--color-text-secondary)',
                   marginBottom: '1.5rem',
                 }}>
-                  {isCurrent ? '✓ Current plan' : 'Free forever'}
+                  {isCurrent ? '✓ Current plan' : subscribed && checkoutPlan ? 'Switch in Manage subscription' : 'Free forever'}
                 </div>
               )}
 

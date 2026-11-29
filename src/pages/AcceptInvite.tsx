@@ -18,10 +18,8 @@ export function AcceptInvite() {
   }, [token]);
 
   const loadInvite = async (token: string) => {
-    console.log('Loading invite for token:', token);
     try {
       const data = await teamService.getInviteByToken(token);
-          console.log('Invite data:', data);
       if (!data) throw new Error('Invite not found or already used');
       if (data.expires_at && new Date(data.expires_at) < new Date()) {
         throw new Error('This invite has expired');

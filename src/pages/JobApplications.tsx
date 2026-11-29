@@ -248,8 +248,6 @@ function AddApplicationModal({ userId, onClose, onCreated }: {
 }) {
   const [candidateId, setCandidateId] = useState('');
   const [jobId, setJobId] = useState('');
-  const [stage, setStage] = useState<ApplicationStage>('Applied');
-  const [notes, setNotes] = useState('');
   const [jobs, setJobs] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -275,8 +273,6 @@ function AddApplicationModal({ userId, onClose, onCreated }: {
       await jobApplicationsService.create({
         candidate_id: candidateId,
         job_id: jobId,
-        stage,
-        notes: notes || null,
         created_by: userId,
       });
       onCreated();
@@ -328,28 +324,6 @@ function AddApplicationModal({ userId, onClose, onCreated }: {
                 </option>
               ))}
             </select>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Stage</label>
-            <select
-              value={stage}
-              onChange={(e) => setStage(e.target.value as ApplicationStage)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-            >
-              {APPLICATION_STAGES.map(s => <option key={s} value={s}>{s}</option>)}
-            </select>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Notes</label>
-            <textarea
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              rows={3}
-              placeholder="Any notes about this application..."
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-            />
           </div>
 
           <div className="flex gap-3 pt-2">

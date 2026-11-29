@@ -68,7 +68,10 @@ Deno.serve(async (req) => {
         break;
       }
       case 'customer.subscription.updated': {
-        const subscription = event.data.object;
+        // Re-read it rather than trust the payload: the event is rendered in the webhook
+        // endpoint's API version (2026-04-22.dahlia), which has no current_period_end on the
+        // subscription. The SDK call uses this file's pinned version, which does.
+        const subscription = await stripe.subscriptions.retrieve(event.data.object.id);
         await updateOrganisation({ column: 'stripe_customer_id', value: subscription.customer as string }, subscriptionFields(subscription));
         break;
       }

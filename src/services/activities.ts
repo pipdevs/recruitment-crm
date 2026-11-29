@@ -26,12 +26,15 @@ const SELECT = `
 `;
 
 export const activitiesService = {
-  async getByEntity(entityType: EntityType, entityId: string) {
+  // Newest first, one page at a time. id breaks ties so pages never overlap or skip.
+  async getByEntity(entityType: EntityType, entityId: string, offset: number, limit: number) {
     const { data, error } = await supabase
       .from('activities')
       .select(SELECT)
       .eq(LINK_COLUMN[entityType], entityId)
-      .order('occurred_at', { ascending: false });
+      .order('occurred_at', { ascending: false })
+      .order('id', { ascending: false })
+      .range(offset, offset + limit - 1);
     if (error) throw error;
     return data;
   },

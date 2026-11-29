@@ -253,7 +253,7 @@ export type Database = {
         Row: {
           assigned_to: string | null
           created_at: string | null
-          created_by: string
+          created_by: string | null
           domain: string | null
           fee_percentage: number | null
           id: string
@@ -269,7 +269,7 @@ export type Database = {
         Insert: {
           assigned_to?: string | null
           created_at?: string | null
-          created_by?: string
+          created_by?: string | null
           domain?: string | null
           fee_percentage?: number | null
           id?: string
@@ -285,7 +285,7 @@ export type Database = {
         Update: {
           assigned_to?: string | null
           created_at?: string | null
-          created_by?: string
+          created_by?: string | null
           domain?: string | null
           fee_percentage?: number | null
           id?: string
@@ -302,6 +302,13 @@ export type Database = {
           {
             foreignKeyName: "companies_assigned_to_fkey"
             columns: ["assigned_to"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "companies_created_by_fkey"
+            columns: ["created_by"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]

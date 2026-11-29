@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { X } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import type { Database } from '../lib/database.types';
+import { matchesSearch } from '../lib/search';
 
 type Company = { id: string; name: string; website: string | null };
 type ContactInsert = Database['public']['Tables']['contacts']['Insert'];
@@ -67,11 +68,17 @@ export function ContactModal({ contact, preselectedCompanyId, onSubmit, onClose 
     if (matches.length === 1) setCompanyId(matches[0].id);
   };
 
-  const filteredCompanies = companyQuery.trim()
-    ? companies.filter(c => c.name.toLowerCase().includes(companyQuery.trim().toLowerCase()))
-    : companies;
+  const filteredCompanies = companies.filter(c => matchesSearch(companyQuery, c.name));
+
+  // Adding from a company page fixes the company; editing never does, so a contact can be moved.
+  const companyLocked = !!preselectedCompanyId && !contact;
+  const previousCompany = contact && companyId && companyId !== contact.company_id
+    ? companies.find(c => c.id === contact.company_id)
+    : undefined;
 
   const selectCompany = (c: Company) => {
+    // Primary is per company: a moved contact starts as non-primary at the new one.
+    if (contact && c.id !== contact.company_id) setIsPrimary(false);
     setCompanyId(c.id);
     setCompanyQuery(c.name);
     setShowCompanies(false);
@@ -196,12 +203,12 @@ export function ContactModal({ contact, preselectedCompanyId, onSubmit, onClose 
                     selectCompany(filteredCompanies[0]);
                   }
                 }}
-                disabled={!!preselectedCompanyId}
+                disabled={companyLocked}
                 autoComplete="off"
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 disabled:text-gray-600"
                 placeholder="Search companies..."
               />
-              {showCompanies && !preselectedCompanyId && (
+              {showCompanies && !companyLocked && (
                 <ul className="absolute z-10 mt-1 w-full max-h-48 overflow-y-auto bg-white border border-gray-200 rounded-lg shadow-lg">
                   {filteredCompanies.length === 0 ? (
                     <li className="px-3 py-2 text-sm text-gray-500">No companies match</li>
@@ -224,6 +231,11 @@ export function ContactModal({ contact, preselectedCompanyId, onSubmit, onClose 
                 </ul>
               )}
             </div>
+            {previousCompany && (
+              <p className="text-xs text-gray-500 mt-1">
+                Moving from {previousCompany.name}. Past emails, notes, jobs and submissions stay with {previousCompany.name}.
+              </p>
+            )}
           </div>
 
           <div className="flex items-center gap-2">

@@ -6,6 +6,7 @@ import { CandidatePicker } from '../components/CandidatePicker';
 import { supabase } from '../lib/supabase';
 import { APPLICATION_STAGES, pipelineBadgeClass, type ApplicationStage } from '../lib/enums';
 import { ApplicationBoard } from '../components/ApplicationBoard';
+import { matchesSearch } from '../lib/search';
 
 type Application = Awaited<ReturnType<typeof jobApplicationsService.getAll>>[number];
 
@@ -56,12 +57,8 @@ export function JobApplications() {
   };
 
   const filtered = applications.filter(a => {
-    const matchesSearch =
-      a.candidate?.full_name.toLowerCase().includes(search.toLowerCase()) ||
-      a.job?.title.toLowerCase().includes(search.toLowerCase()) ||
-      a.job?.company?.name.toLowerCase().includes(search.toLowerCase());
     const matchesStage = stageFilter === 'All' || a.stage === stageFilter;
-    return matchesSearch && matchesStage;
+    return matchesSearch(search, a.candidate?.full_name, a.job?.title, a.job?.company?.name) && matchesStage;
   });
 
   return (

@@ -6,6 +6,7 @@ import { contactsService } from '../services/contacts';
 import { ContactModal } from '../components/ContactModal';
 import type { Database } from '../lib/database.types';
 import { ImportModal } from '../components/ImportModal';
+import { matchesSearch } from '../lib/search';
 
 type Contact = Database['public']['Tables']['contacts']['Row'] & {
   company?: { id: string; name: string } | null;
@@ -54,12 +55,7 @@ export function Contacts() {
     setContacts(contacts.filter(c => c.id !== id));
   };
 
-  const filtered = contacts.filter(c =>
-    c.full_name.toLowerCase().includes(search.toLowerCase()) ||
-    c.email?.toLowerCase().includes(search.toLowerCase()) ||
-    c.job_title?.toLowerCase().includes(search.toLowerCase()) ||
-    c.company?.name.toLowerCase().includes(search.toLowerCase())
-  );
+  const filtered = contacts.filter(c => matchesSearch(search, c.full_name, c.email, c.job_title, c.company?.name));
 
   return (
     <div className="p-8">

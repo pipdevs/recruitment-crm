@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Building2, Edit2, Trash2, Plus, Link as LinkIcon, Linkedin, MapPin, Upload } from 'lucide-react';
+import { Building2, Edit2, Trash2, Plus, Link as LinkIcon, Linkedin, MapPin, Upload, Search } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useNavigate, useParams } from 'react-router-dom';
 import { CompanyModal, type CompanyFormData } from '../components/CompanyModal';
@@ -12,6 +12,7 @@ import { CompanyContacts } from '../components/CompanyContacts';
 import { CompanyJobs } from '../components/CompanyJobs';
 import { COMPANY_STATUSES, companyStatusBadgeClass, type CompanyStatus } from '../lib/enums';
 import { domainFromWebsite, websiteHref } from '../lib/domain';
+import { matchesSearch } from '../lib/search';
 
 type Company = Database['public']['Tables']['companies']['Row'];
 
@@ -25,6 +26,7 @@ export function CompanyList() {
   const [error, setError] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
   const [showImport, setShowImport] = useState(false);
+  const [search, setSearch] = useState('');
 
   useEffect(() => { loadCompanies(); }, []);
 
@@ -63,6 +65,8 @@ export function CompanyList() {
     }
   };
 
+  const filtered = companies.filter(c => matchesSearch(search, c.name, c.domain, c.industry, c.location));
+
   if (loading) {
     return (
       <div className="p-8 flex justify-center py-12">
@@ -100,6 +104,17 @@ export function CompanyList() {
         </div>
       )}
 
+      <div className="relative mb-6">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+        <input
+          type="text"
+          placeholder="Search companies..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+        />
+      </div>
+
       {companies.length === 0 ? (
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-12 text-center">
           <div className="bg-green-100 p-4 rounded-full mb-4 inline-block">
@@ -112,7 +127,10 @@ export function CompanyList() {
         </div>
       ) : (
         <div className="grid gap-4">
-          {companies.map((company) => (
+          {filtered.length === 0 && (
+            <p className="text-sm text-gray-500 text-center py-8">No companies match "{search}"</p>
+          )}
+          {filtered.map((company) => (
             <div
               key={company.id}
               className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 hover:shadow-md transition-shadow cursor-pointer"

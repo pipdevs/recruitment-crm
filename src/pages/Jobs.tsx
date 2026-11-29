@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Briefcase, Edit2, Trash2, Plus, MapPin, Banknote, Building2 } from 'lucide-react';
+import { Briefcase, Edit2, Trash2, Plus, MapPin, Banknote, Building2, Search } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { JobModal, type JobFormData } from '../components/JobModal';
@@ -11,6 +11,7 @@ import { UpgradePrompt } from '../components/UpgradePrompt';
 import { JobPipeline } from '../components/JobPipeline';
 import { JOB_STATUSES, jobStatusBadgeClass, type JobStatus } from '../lib/enums';
 import { formatPay } from '../lib/pay';
+import { matchesSearch } from '../lib/search';
 
 type ListJob = Awaited<ReturnType<typeof jobsService.getAll>>[number];
 type DetailJob = NonNullable<Awaited<ReturnType<typeof jobsService.getById>>>;
@@ -29,6 +30,7 @@ export function JobList() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
+  const [search, setSearch] = useState('');
   const limits = usePlanLimits();
 
   useEffect(() => { loadJobs(); }, []);
@@ -68,6 +70,8 @@ export function JobList() {
     }
   };
 
+  const filtered = jobs.filter(j => matchesSearch(search, j.title, j.company?.name, j.location));
+
   if (loading) {
     return (
       <div className="p-8 flex justify-center py-12">
@@ -101,6 +105,17 @@ export function JobList() {
         </div>
       )}
 
+      <div className="relative mb-6">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+        <input
+          type="text"
+          placeholder="Search jobs..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+        />
+      </div>
+
       {jobs.length === 0 ? (
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-12 text-center">
           <div className="bg-orange-100 p-4 rounded-full mb-4 inline-block">
@@ -113,7 +128,10 @@ export function JobList() {
         </div>
       ) : (
         <div className="grid gap-4">
-          {jobs.map((job) => {
+          {filtered.length === 0 && (
+            <p className="text-sm text-gray-500 text-center py-8">No jobs match "{search}"</p>
+          )}
+          {filtered.map((job) => {
             const pay = formatPay(job);
             return (
               <div

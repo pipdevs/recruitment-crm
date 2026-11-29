@@ -4,14 +4,16 @@ import { Plus, Trash2 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { jobApplicationsService } from '../services/jobApplications';
 import { jobsService } from '../services/jobs';
+import { candidatesService } from '../services/candidates';
 import { APPLICATION_STAGES, pipelineBadgeClass, type ApplicationStage } from '../lib/enums';
 
 type Application = Awaited<ReturnType<typeof jobApplicationsService.getByCandidate>>[number];
 type Job = Awaited<ReturnType<typeof jobsService.getAll>>[number];
+type Candidate = Awaited<ReturnType<typeof candidatesService.getById>>;
 
 // Every job this candidate is on, with the stage for each, and adding them to
 // another open job without leaving the page.
-export function CandidateJobs({ candidateId }: { candidateId: string }) {
+export function CandidateJobs({ candidateId, onCandidateUpdated }: { candidateId: string; onCandidateUpdated: (candidate: Candidate) => void }) {
   const { user } = useAuth();
   const [applications, setApplications] = useState<Application[]>([]);
   const [openJobs, setOpenJobs] = useState<Job[]>([]);
@@ -58,8 +60,9 @@ export function CandidateJobs({ candidateId }: { candidateId: string }) {
     if (!user) return;
     setError('');
     try {
-      await jobApplicationsService.updateStage(application, stage, application.job.title, user.id);
+      const candidate = await jobApplicationsService.updateStage(application, stage, application.job.title, user.id);
       setApplications(apps => apps.map(a => a.id === application.id ? { ...a, stage } : a));
+      if (candidate) onCandidateUpdated(candidate);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to update stage');
     }

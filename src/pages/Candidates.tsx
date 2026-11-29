@@ -375,7 +375,7 @@ export function CandidateDetail() {
               )}
             </div>
           </div>
-          <CandidateJobs candidateId={candidate.id} />
+          <CandidateJobs candidateId={candidate.id} onCandidateUpdated={setCandidate} />
           <CandidateDocuments candidateId={candidate.id} />
           </div>
 

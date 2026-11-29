@@ -1,6 +1,7 @@
 import { supabase } from '../lib/supabase';
 import { getOrganisationId } from '../lib/organisation';
 import { activitiesService } from './activities';
+import { candidatesService } from './candidates';
 import type { Database } from '../lib/database.types';
 
 type JobApplicationInsert = Database['public']['Tables']['job_applications']['Insert'];
@@ -62,6 +63,7 @@ export const jobApplicationsService = {
   },
 
   // Updates first, then logs on the candidate, so a rejected update records nothing.
+  // Moving to Placed also marks the candidate Placed; returns the updated candidate when that happens.
   async updateStage(
     application: { id: string; candidate_id: string; job_id: string; stage: string },
     stage: string,
@@ -74,6 +76,13 @@ export const jobApplicationsService = {
       .eq('id', application.id);
     if (error) throw error;
     await activitiesService.createStageMove(application, jobTitle, application.stage, stage, authorId);
+
+    if (stage !== 'Placed') return null;
+    const candidate = await candidatesService.getById(application.candidate_id);
+    if (candidate.status === 'Placed') return null;
+    const updated = await candidatesService.updateStatus(candidate.id, 'Placed');
+    await activitiesService.createStatusChange('candidate', candidate.id, candidate.status, 'Placed', authorId);
+    return updated;
   },
 
   async update(id: string, updates: JobApplicationUpdate) {

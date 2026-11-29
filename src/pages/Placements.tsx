@@ -8,6 +8,7 @@ import { placementsService } from '../services/placements';
 import { supabase } from '../lib/supabase';
 import { usePlanLimits } from '../hooks/usePlanLimits';
 import { UpgradePrompt } from '../components/UpgradePrompt';
+import { COMMON_CURRENCIES, OTHER_CURRENCIES } from '../lib/pay';
 
 type FeeStatus = 'Pending' | 'Invoiced' | 'Paid';
 
@@ -25,6 +26,7 @@ interface Placement {
   fee_amount: number | null;
   fee_percentage: number | null;
   fee_status: string;
+  currency: string;
   created_at: string | null;
   candidate_id: string;
   job_id: string;
@@ -35,24 +37,18 @@ interface Placement {
   company?: { id: string; name: string } | null;
 }
 
-interface Summary {
-  total: number;
-  paid: number;
-  pending: number;
-  invoiced: number;
-  count: number;
-  thisMonth: number;
-}
+type Summary = Awaited<ReturnType<typeof placementsService.getSummary>>;
+type FeeTotal = 'total' | 'paid' | 'invoiced' | 'pending';
 
-const fmt = (n: number) => new Intl.NumberFormat('en-GB', {
-  style: 'currency', currency: 'GBP', maximumFractionDigits: 0
+const fmt = (n: number, currency: string) => new Intl.NumberFormat('en-GB', {
+  style: 'currency', currency, maximumFractionDigits: 0
 }).format(n);
 
 export function Placements() {
   const limits = usePlanLimits();
   const { user } = useAuth();
   const [placements, setPlacements] = useState<Placement[]>([]);
-  const [summary, setSummary] = useState<Summary>({ total: 0, paid: 0, pending: 0, invoiced: 0, count: 0, thisMonth: 0 });
+  const [summary, setSummary] = useState<Summary>({ byCurrency: {}, count: 0, thisMonth: 0 });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
@@ -99,6 +95,14 @@ export function Placements() {
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to update status');
     }
+  };
+
+  // One figure per currency ("£7,550 · CHF 12,000"); different currencies are never added together.
+  const totals = (key: FeeTotal) => {
+    const parts = Object.entries(summary.byCurrency)
+      .filter(([, t]) => t[key] > 0)
+      .map(([currency, t]) => fmt(t[key], currency));
+    return parts.length ? parts.join(' · ') : '—';
   };
 
   const filtered = placements.filter((p: Placement) => {
@@ -162,7 +166,7 @@ export function Placements() {
             <div className="bg-blue-100 p-2 rounded-lg"><TrendingUp className="w-5 h-5 text-blue-600" /></div>
             <span className="text-sm text-gray-600">Total Fees</span>
           </div>
-          <p className="text-2xl font-bold text-gray-900">{fmt(summary.total)}</p>
+          <p className="text-2xl font-bold text-gray-900">{totals('total')}</p>
           <p className="text-xs text-gray-500 mt-1">{summary.count} placements · {summary.thisMonth} this month</p>
         </div>
 
@@ -171,7 +175,7 @@ export function Placements() {
             <div className="bg-green-100 p-2 rounded-lg"><CheckCircle className="w-5 h-5 text-green-600" /></div>
             <span className="text-sm text-gray-600">Paid</span>
           </div>
-          <p className="text-2xl font-bold text-gray-900">{fmt(summary.paid)}</p>
+          <p className="text-2xl font-bold text-gray-900">{totals('paid')}</p>
         </div>
 
         <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-5">
@@ -179,7 +183,7 @@ export function Placements() {
             <div className="bg-blue-100 p-2 rounded-lg"><FileText className="w-5 h-5 text-blue-600" /></div>
             <span className="text-sm text-gray-600">Invoiced</span>
           </div>
-          <p className="text-2xl font-bold text-gray-900">{fmt(summary.invoiced)}</p>
+          <p className="text-2xl font-bold text-gray-900">{totals('invoiced')}</p>
         </div>
 
         <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-5">
@@ -187,7 +191,7 @@ export function Placements() {
             <div className="bg-yellow-100 p-2 rounded-lg"><Clock className="w-5 h-5 text-yellow-600" /></div>
             <span className="text-sm text-gray-600">Pending</span>
           </div>
-          <p className="text-2xl font-bold text-gray-900">{fmt(summary.pending)}</p>
+          <p className="text-2xl font-bold text-gray-900">{totals('pending')}</p>
         </div>
       </div>
 
@@ -264,11 +268,11 @@ export function Placements() {
                   <td className="px-6 py-4 text-sm text-gray-700">{p.job?.title}</td>
                   <td className="px-6 py-4 text-sm text-gray-500">{p.company?.name}</td>
                   <td className="px-6 py-4 text-sm text-gray-700">
-                    {p.salary ? fmt(p.salary) : '—'}
+                    {p.salary ? fmt(p.salary, p.currency) : '—'}
                   </td>
                   <td className="px-6 py-4">
                     <p className="text-sm font-medium text-gray-900">
-                      {p.fee_amount ? fmt(p.fee_amount) : '—'}
+                      {p.fee_amount ? fmt(p.fee_amount, p.currency) : '—'}
                     </p>
                     {p.fee_percentage && (
                       <p className="text-xs text-gray-500">{p.fee_percentage}%</p>
@@ -337,6 +341,7 @@ function PlacementModal({ placement, userId, onClose, onSaved }: {
   const [placementDate, setPlacementDate] = useState(placement?.placement_date || new Date().toISOString().split('T')[0]);
   const [startDate, setStartDate] = useState(placement?.start_date || '');
   const [salary, setSalary] = useState(placement?.salary?.toString() || '');
+  const [currency, setCurrency] = useState(placement?.currency ?? 'GBP');
   const [feeAmount, setFeeAmount] = useState(placement?.fee_amount?.toString() || '');
   const [feePercentage, setFeePercentage] = useState(placement?.fee_percentage?.toString() || '');
   const [feeStatus, setFeeStatus] = useState<FeeStatus>((placement?.fee_status as FeeStatus) || 'Pending');
@@ -362,7 +367,7 @@ function PlacementModal({ placement, userId, onClose, onSaved }: {
       .select(`
         id, stage,
         candidate:candidate_id (id, full_name),
-        job:job_id (id, title, salary_max, pay_period, company:company_id (id, name, fee_percentage))
+        job:job_id (id, title, salary_max, salary_currency, pay_period, company:company_id (id, name, fee_percentage))
       `)
       .eq('stage', 'Placed');
     setApplications(data || []);
@@ -378,6 +383,7 @@ function PlacementModal({ placement, userId, onClose, onSaved }: {
       // Pre-fill from the job and the client's terms, only where nothing is entered yet.
       if (!feePercentage && app.job?.company?.fee_percentage != null) setFeePercentage(String(app.job.company.fee_percentage));
       if (!salary && app.job?.pay_period === 'Year' && app.job?.salary_max != null) setSalary(String(app.job.salary_max));
+      if (!salary && app.job?.salary_currency) setCurrency(app.job.salary_currency);
     }
   };
 
@@ -398,6 +404,7 @@ function PlacementModal({ placement, userId, onClose, onSaved }: {
         fee_amount: feeAmount ? parseFloat(feeAmount) : null,
         fee_percentage: feePercentage ? parseFloat(feePercentage) : null,
         fee_status: feeStatus,
+        currency,
         created_by: userId,
       };
       if (placement) {
@@ -477,15 +484,32 @@ function PlacementModal({ placement, userId, onClose, onSaved }: {
             </div>
           </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Salary (£)</label>
-            <input
-              type="number"
-              value={salary}
-              onChange={(e) => setSalary(e.target.value)}
-              placeholder="50000"
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-            />
+          <div className="grid grid-cols-3 gap-4">
+            <div className="col-span-2">
+              <label className="block text-sm font-medium text-gray-700 mb-1">Salary</label>
+              <input
+                type="number"
+                value={salary}
+                onChange={(e) => setSalary(e.target.value)}
+                placeholder="50000"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Currency</label>
+              <select
+                value={currency}
+                onChange={(e) => setCurrency(e.target.value)}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              >
+                <optgroup label="Common">
+                  {COMMON_CURRENCIES.map((c) => <option key={c} value={c}>{c}</option>)}
+                </optgroup>
+                <optgroup label="Other">
+                  {OTHER_CURRENCIES.map((c) => <option key={c} value={c}>{c}</option>)}
+                </optgroup>
+              </select>
+            </div>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
@@ -501,7 +525,7 @@ function PlacementModal({ placement, userId, onClose, onSaved }: {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Fee Amount (£)</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Fee Amount ({currency})</label>
               <input
                 type="number"
                 value={feeAmount}

@@ -652,6 +652,7 @@ export type Database = {
           company_id: string
           created_at: string | null
           created_by: string | null
+          currency: string
           fee_amount: number | null
           fee_percentage: number | null
           fee_status: string
@@ -669,6 +670,7 @@ export type Database = {
           company_id: string
           created_at?: string | null
           created_by?: string | null
+          currency: string
           fee_amount?: number | null
           fee_percentage?: number | null
           fee_status?: string
@@ -686,6 +688,7 @@ export type Database = {
           company_id?: string
           created_at?: string | null
           created_by?: string | null
+          currency?: string
           fee_amount?: number | null
           fee_percentage?: number | null
           fee_status?: string

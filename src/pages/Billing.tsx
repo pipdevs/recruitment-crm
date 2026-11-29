@@ -2,14 +2,14 @@ import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { CheckCircle, Check } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
-import { billingService } from '../services/billing';
+import { billingService, type CheckoutPlan } from '../services/billing';
 
-const PLANS = [
+const PLANS: { name: string; price: string; period: string; checkoutPlan: CheckoutPlan | null; description: string; features: string[]; highlighted: boolean }[] = [
   {
     name: 'Free',
     price: '£0',
     period: 'forever',
-    priceId: null,
+    checkoutPlan: null,
     description: 'For solo recruiters getting started.',
     features: ['1 user', '25 candidates', '3 active jobs', 'Basic pipeline', 'Notes & tasks'],
     highlighted: false,
@@ -18,7 +18,7 @@ const PLANS = [
     name: 'Pro',
     price: '£49',
     period: 'per month',
-    priceId: import.meta.env.VITE_STRIPE_PRICE_PRO,
+    checkoutPlan: 'pro',
     description: 'For small agencies ready to grow.',
     features: [
       'Up to 5 users', 'Unlimited candidates', 'Unlimited jobs',
@@ -31,7 +31,7 @@ const PLANS = [
     name: 'Growth',
     price: '£99',
     period: 'per month',
-    priceId: import.meta.env.VITE_STRIPE_PRICE_GROWTH,
+    checkoutPlan: 'growth',
     description: 'For growing agencies scaling fast.',
     features: [
       'Up to 15 users', 'Everything in Pro',
@@ -50,16 +50,11 @@ export function Billing() {
   const success = searchParams.get('success');
   const cancelled = searchParams.get('cancelled');
 
-  const handleUpgrade = async (priceId: string, planName: string) => {
-    if (!organisation) return;
+  const handleUpgrade = async (checkoutPlan: CheckoutPlan, planName: string) => {
     setLoading(planName);
     setError('');
     try {
-      const url = await billingService.createCheckoutSession(
-        priceId,
-        organisation.id,
-        organisation.name,
-      );
+      const url = await billingService.createCheckoutSession(checkoutPlan);
       window.location.href = url;
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to start checkout');
@@ -102,6 +97,7 @@ export function Billing() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl">
         {PLANS.map((plan) => {
           const isCurrent = organisation?.plan === plan.name.toLowerCase();
+          const { checkoutPlan } = plan;
           return (
             <div key={plan.name} style={{
               background: plan.highlighted ? 'var(--color-accent)' : 'white',
@@ -140,9 +136,9 @@ export function Billing() {
                 {plan.description}
               </p>
 
-              {plan.priceId && !isCurrent ? (
+              {checkoutPlan && !isCurrent ? (
                 <button
-                  onClick={() => handleUpgrade(plan.priceId!, plan.name)}
+                  onClick={() => handleUpgrade(checkoutPlan, plan.name)}
                   disabled={!!loading}
                   style={{
                     width: '100%',

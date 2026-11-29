@@ -1,7 +1,10 @@
 import { supabase } from '../lib/supabase';
 
+// The server picks the price and the organisation (the caller's own); the browser only names the plan.
+export type CheckoutPlan = 'pro' | 'growth';
+
 export const billingService = {
-  async createCheckoutSession(priceId: string, organisationId: string, organisationName: string) {
+  async createCheckoutSession(plan: CheckoutPlan) {
     const { data: { session } } = await supabase.auth.getSession();
     if (!session) throw new Error('Not authenticated');
 
@@ -13,7 +16,7 @@ export const billingService = {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${session.access_token}`,
         },
-        body: JSON.stringify({ priceId, organisationId, organisationName }),
+        body: JSON.stringify({ plan }),
       }
     );
 

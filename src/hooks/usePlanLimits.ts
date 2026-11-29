@@ -19,17 +19,6 @@ const FREE_LIMITS = {
   members: 1,
 };
 
-const DEFAULT_LIMITS: PlanLimits = {
-  plan: 'free',
-  isPro: false,
-  candidates: { current: 0, max: FREE_LIMITS.candidates, reached: false },
-  jobs: { current: 0, max: FREE_LIMITS.jobs, reached: false },
-  members: { current: 0, max: FREE_LIMITS.members, reached: false },
-  canAccessPlacements: false,
-  canAccessContacts: true,
-  loading: true,
-};
-
 export function usePlanLimits(): PlanLimits {
   const auth = useAuth();
   const organisation = auth?.organisation;

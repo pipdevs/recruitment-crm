@@ -1,4 +1,4 @@
-import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { Routes, Route, Navigate } from 'react-router-dom';
 import { useAuth } from './contexts/AuthContext';
 import { Login } from './components/Login';
 import { SignUp } from './components/SignUp';
@@ -15,17 +15,11 @@ import { Placements } from './pages/Placements';
 import { Team } from './pages/Team';
 import { Billing } from './pages/Billing';
 import { AcceptInvite } from './pages/AcceptInvite';
-import { Landing } from './pages/Landing';
 import { ResetPassword } from './pages/ResetPassword';
-import { Privacy } from './pages/Privacy';
-import { Terms } from './pages/Terms';
 import { useNavigate } from 'react-router-dom';
 
 function ProtectedApp() {
-  const location = useLocation();
   const { user, loading } = useAuth();
-
-  if (location.pathname === '/') return <Landing />;
 
   if (loading) {
     return (
@@ -85,9 +79,7 @@ export default function App() {
       <Route path="/reset-password" element={<ResetPassword />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/signup" element={<SignUpPage />} />
-      <Route path="/privacy" element={<Privacy />} />
-      <Route path="/terms" element={<Terms />} />
       <Route path="*" element={<ProtectedApp />} />
     </Routes>
   );
-}
+}

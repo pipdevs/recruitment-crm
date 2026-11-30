@@ -1,4 +1,8 @@
 {
+  "redirects": [
+    { "source": "/privacy", "destination": "https://rectocrm.com/privacy", "permanent": true },
+    { "source": "/terms", "destination": "https://rectocrm.com/terms", "permanent": true }
+  ],
   "rewrites": [
     { "source": "/(.*)", "destination": "/index.html" }
   ]

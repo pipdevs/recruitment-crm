@@ -146,7 +146,11 @@ export function Team() {
           limits.members.reached ? (
             <UpgradePrompt
               compact
-              title="Upgrade to Pro to invite team members"
+              title={limits.plan === 'free'
+                ? 'Upgrade to Pro to invite team members'
+                : limits.plan === 'pro'
+                  ? `All ${limits.members.max} seats used. Upgrade to Growth for up to 15`
+                  : `All ${limits.members.max} seats used`}
               description=""
             />
           ) : (

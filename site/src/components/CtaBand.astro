@@ -1,0 +1,17 @@
+---
+import { APP, CONTACT } from '../data/compare';
+---
+<section class="bg-[#0E3B3A] text-white">
+  <div class="max-w-6xl mx-auto px-6 py-16 grid md:grid-cols-[1.4fr_1fr] gap-8 items-center">
+    <div>
+      <h2 class="text-3xl md:text-4xl font-semibold tracking-[-0.015em] leading-tight">Try RectoCRM on your own desk</h2>
+      <p class="mt-4 text-[#B7CFCC] leading-relaxed max-w-[34rem]">
+        Start on the free plan with no card. When you need more, Pro is £49 a month for up to five users, billed monthly.
+      </p>
+    </div>
+    <div class="flex flex-col sm:flex-row md:flex-col lg:flex-row gap-3 md:justify-self-end">
+      <a href={`${APP}/signup`} class="inline-flex items-center justify-center rounded-lg bg-white hover:bg-[#E3F2F0] text-[#0E3B3A] font-semibold px-6 py-3.5 no-underline transition-colors">Create free account</a>
+      <a href={`mailto:${CONTACT}?subject=Question%20about%20RectoCRM`} class="inline-flex items-center justify-center rounded-lg border border-[#5B7F7C] hover:border-white text-white font-medium px-6 py-3.5 no-underline transition-colors">Email the founder</a>
+    </div>
+  </div>
+</section>

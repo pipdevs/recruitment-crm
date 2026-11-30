@@ -1,0 +1,89 @@
+---
+import Base from '../../layouts/Base.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import Disclosure from '../../components/Disclosure.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { COMPETITORS, ALTERNATIVES, RECTO, CHECKED, bySlug } from '../../data/compare';
+
+const title = 'RectoCRM compared with Recruit CRM, Bullhorn, Loxo, Manatal and more';
+const description = 'Honest comparisons of RectoCRM with other recruitment CRMs: list prices for five users, contracts and features, checked against each vendor\'s own pages.';
+const rows = [RECTO, ...COMPETITORS.map((c) => c.facts)];
+const vsPages = COMPETITORS.filter((c) => c.vs);
+const sources = COMPETITORS.flatMap((c) => c.sources);
+---
+<Base title={title} description={description} path="/compare">
+  <div class="font-sans bg-white text-[#0E3B3A]">
+    <SiteHeader />
+
+    <header class="max-w-4xl mx-auto px-6 pt-14 pb-12 md:pt-20">
+      <h1 class="text-[2.5rem] leading-[1.08] md:text-[3.25rem] font-semibold tracking-[-0.02em]">How RectoCRM compares</h1>
+      <p class="mt-6 text-lg md:text-xl leading-relaxed text-[#4A5B5A]">
+        RectoCRM is a simple recruitment CRM for small agencies, at one flat price of £49 a month for up to five users.
+        It does less than most of the tools below. These pages set out, as fairly as we can, where each one is the better
+        choice and where RectoCRM is.
+      </p>
+      <p class="mt-4 text-sm text-[#5B6E6C]">Last checked {CHECKED}.</p>
+    </header>
+
+    <section class="bg-[#EEF4F3]">
+      <div class="max-w-6xl mx-auto px-6 py-16">
+        <h2 class="text-2xl md:text-3xl font-semibold tracking-[-0.01em]">At a glance</h2>
+        <div class="mt-8 rounded-xl bg-white">
+          <table class="w-full text-left text-[15px]">
+            <thead class="hidden lg:table-header-group">
+              <tr class="border-b border-[#D5E3E1]">
+                <th scope="col" class="p-4 font-semibold">Tool</th>
+                <th scope="col" class="p-4 font-semibold">Pricing model</th>
+                <th scope="col" class="p-4 font-semibold">List price for 5 users</th>
+                <th scope="col" class="p-4 font-semibold">Free plan</th>
+                <th scope="col" class="p-4 font-semibold">Contract and billing</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r, i) => (
+                <tr class="block lg:table-row border-b border-[#EEF4F3] last:border-0 align-top py-3 lg:py-0">
+                  <th scope="row" class={`block lg:table-cell px-4 pt-1 lg:p-4 font-semibold ${i === 0 ? 'text-[#0D9488]' : ''}`}>{r.name}</th>
+                  <td class="block lg:table-cell px-4 pt-1 lg:p-4 text-[#4A5B5A]"><span class="lg:hidden font-medium">Pricing: </span>{r.pricingModel}</td>
+                  <td class="block lg:table-cell px-4 pt-1 lg:p-4 text-[#4A5B5A]"><span class="lg:hidden font-medium">5 users: </span>{r.priceFor5}</td>
+                  <td class="block lg:table-cell px-4 pt-1 lg:p-4 text-[#4A5B5A]"><span class="lg:hidden font-medium">Free plan: </span>{r.freePlan}</td>
+                  <td class="block lg:table-cell px-4 pt-1 pb-1 lg:p-4 text-[#4A5B5A]"><span class="lg:hidden font-medium">Contract: </span>{r.contract}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="max-w-6xl mx-auto px-6 py-20">
+      <h2 class="text-3xl md:text-4xl font-semibold tracking-[-0.015em]">Head to head</h2>
+      <div class="mt-10 grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+        {vsPages.map((c) => (
+          <a href={`/compare/rectocrm-vs-${c.slug}`} class="group rounded-xl border border-[#C9DAD7] hover:border-[#0E3B3A] p-6 no-underline text-[#0E3B3A] transition-colors">
+            <p class="text-lg font-semibold">RectoCRM vs {c.facts.name}</p>
+            <p class="mt-2 text-[15px] leading-relaxed text-[#4A5B5A]">{c.oneLiner}</p>
+            <p class="mt-4 text-sm font-medium text-[#0D9488] group-hover:underline">Read the comparison →</p>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <section class="max-w-6xl mx-auto px-6 pb-20">
+      <h2 class="text-3xl md:text-4xl font-semibold tracking-[-0.015em]">Looking for alternatives</h2>
+      <div class="mt-10 grid md:grid-cols-3 gap-5">
+        {ALTERNATIVES.map((a) => (
+          <a href={`/alternatives/${a.slug}`} class="group rounded-xl bg-[#EEF4F3] hover:bg-[#E3ECEA] p-6 no-underline text-[#0E3B3A] transition-colors">
+            <p class="text-lg font-semibold">{bySlug(a.subject).facts.name} alternatives</p>
+            <p class="mt-2 text-[15px] leading-relaxed text-[#4A5B5A]">{a.description}</p>
+            <p class="mt-4 text-sm font-medium text-[#0D9488] group-hover:underline">See the options →</p>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <Disclosure sources={sources} />
+    <CtaBand />
+    <SiteFooter />
+  </div>
+</Base>

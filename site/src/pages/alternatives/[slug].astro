@@ -1,0 +1,171 @@
+---
+import Base from '../../layouts/Base.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import Faqs from '../../components/Faqs.astro';
+import Disclosure from '../../components/Disclosure.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { ALTERNATIVES, RECTO, APP, CHECKED, CHECKED_ISO, bySlug, type AlternativesPage } from '../../data/compare';
+
+export function getStaticPaths() {
+  return ALTERNATIVES.map((a) => ({ params: { slug: a.slug }, props: { page: a } }));
+}
+
+const { page } = Astro.props as { page: AlternativesPage };
+const subject = bySlug(page.subject);
+const path = `/alternatives/${page.slug}`;
+
+const options = [
+  {
+    name: RECTO.name,
+    ours: true,
+    oneLiner: 'A simple recruitment CRM for small agencies: candidates, clients, jobs, pipelines and placements.',
+    why: `One flat price instead of per-user pricing, billed monthly, with a free plan.`,
+    bestFor: 'Teams of one to five who mainly need candidates, clients, jobs and placements in one place.',
+    watchOut: 'No email sync, CV parsing, job posting, mobile app or integrations yet.',
+    price: RECTO.priceFor5,
+    contract: RECTO.contract,
+    vsSlug: page.subject,
+  },
+  ...page.options.map((o) => {
+    const c = bySlug(o.slug);
+    return {
+      name: c.facts.name,
+      ours: false,
+      oneLiner: c.oneLiner,
+      why: o.why,
+      bestFor: c.bestFor,
+      watchOut: c.watchOut,
+      price: c.facts.priceFor5,
+      contract: c.facts.contract,
+      vsSlug: c.vs ? c.slug : null,
+    };
+  }),
+];
+
+const sources = [subject, ...page.options.map((o) => bySlug(o.slug))].flatMap((c) => c.sources);
+const otherPages = ALTERNATIVES.filter((a) => a.slug !== page.slug);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: page.title,
+  description: page.description,
+  dateModified: CHECKED_ISO,
+  author: { '@type': 'Organization', name: 'RectoCRM', url: 'https://rectocrm.com' },
+  publisher: { '@type': 'Organization', name: 'RectoCRM', url: 'https://rectocrm.com' },
+  mainEntityOfPage: `https://rectocrm.com${path}`,
+};
+---
+<Base title={page.title} description={page.description} path={path}>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  <div class="font-sans bg-white text-[#0E3B3A]">
+    <SiteHeader />
+
+    <header class="max-w-4xl mx-auto px-6 pt-14 pb-12 md:pt-20">
+      <p class="text-sm text-[#5B6E6C]"><a href="/compare" class="text-[#0D9488] no-underline hover:underline">Compare</a> / {subject.facts.name} alternatives</p>
+      <h1 class="mt-4 text-[2.5rem] leading-[1.08] md:text-[3.25rem] font-semibold tracking-[-0.02em]">{page.h1}</h1>
+      {page.intro.map((p) => <p class="mt-6 text-lg leading-relaxed text-[#4A5B5A]">{p}</p>)}
+      <p class="mt-6 text-sm text-[#5B6E6C]">Last checked {CHECKED}.</p>
+    </header>
+
+    <section class="bg-[#EEF4F3]">
+      <div class="max-w-6xl mx-auto px-6 py-16">
+        <h2 class="text-2xl md:text-3xl font-semibold tracking-[-0.01em]">Why agencies look beyond {subject.facts.name}</h2>
+        <div class="mt-8 grid md:grid-cols-3 gap-5">
+          {page.reasons.map((r) => (
+            <div class="rounded-xl bg-white p-6">
+              <h3 class="font-semibold">{r.title}</h3>
+              <p class="mt-2 text-[15px] leading-relaxed text-[#4A5B5A]">{r.body}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="max-w-6xl mx-auto px-6 py-20">
+      <h2 class="text-3xl md:text-4xl font-semibold tracking-[-0.015em]">At a glance</h2>
+      <div class="mt-8 rounded-xl border border-[#D5E3E1]">
+        <table class="w-full text-left text-[15px]">
+          <thead class="hidden md:table-header-group">
+            <tr class="border-b border-[#D5E3E1] bg-[#F6F9F8]">
+              <th scope="col" class="p-4 font-semibold">Tool</th>
+              <th scope="col" class="p-4 font-semibold">List price for 5 users</th>
+              <th scope="col" class="p-4 font-semibold">Contract and billing</th>
+            </tr>
+          </thead>
+          <tbody>
+            {options.map((o) => (
+              <tr class="block md:table-row border-b border-[#EEF4F3] last:border-0 align-top py-3 md:py-0">
+                <th scope="row" class={`block md:table-cell px-4 pt-1 md:p-4 font-semibold ${o.ours ? 'text-[#0D9488]' : ''}`}>{o.name}</th>
+                <td class="block md:table-cell px-4 pt-1 md:p-4 text-[#4A5B5A]"><span class="md:hidden font-medium">Price for 5 users: </span>{o.price}</td>
+                <td class="block md:table-cell px-4 pt-1 pb-1 md:p-4 text-[#4A5B5A]"><span class="md:hidden font-medium">Contract: </span>{o.contract}</td>
+              </tr>
+            ))}
+            <tr class="block md:table-row align-top bg-[#F6F9F8] py-3 md:py-0">
+              <th scope="row" class="block md:table-cell px-4 pt-1 md:p-4 font-medium text-[#5B6E6C]">{subject.facts.name} (for reference)</th>
+              <td class="block md:table-cell px-4 pt-1 md:p-4 text-[#5B6E6C]"><span class="md:hidden font-medium">Price for 5 users: </span>{subject.facts.priceFor5}</td>
+              <td class="block md:table-cell px-4 pt-1 pb-1 md:p-4 text-[#5B6E6C]"><span class="md:hidden font-medium">Contract: </span>{subject.facts.contract}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="max-w-6xl mx-auto px-6 pb-12">
+      <h2 class="text-3xl md:text-4xl font-semibold tracking-[-0.015em]">The alternatives</h2>
+      <ol class="mt-10 space-y-6">
+        {options.map((o, i) => (
+          <li class={`rounded-xl p-7 md:p-9 ${o.ours ? 'bg-[#0E3B3A] text-white' : 'border border-[#C9DAD7]'}`}>
+            <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <span class={`text-sm tabular-nums ${o.ours ? 'text-[#B7CFCC]' : 'text-[#5B6E6C]'}`}>{i + 1}.</span>
+              <h3 class="text-2xl font-semibold">{o.name}</h3>
+              {o.ours && <span class="rounded bg-[#FCEFC7] px-2 py-0.5 text-xs font-semibold text-[#7A5410]">Our product</span>}
+            </div>
+            <p class={`mt-3 leading-relaxed ${o.ours ? 'text-[#DCEBE9]' : 'text-[#4A5B5A]'}`}>{o.oneLiner} {o.why}</p>
+            <dl class="mt-6 grid md:grid-cols-3 gap-6 text-[15px]">
+              <div>
+                <dt class={`font-semibold ${o.ours ? 'text-white' : ''}`}>Best for</dt>
+                <dd class={`mt-1 leading-relaxed ${o.ours ? 'text-[#DCEBE9]' : 'text-[#4A5B5A]'}`}>{o.bestFor}</dd>
+              </div>
+              <div>
+                <dt class={`font-semibold ${o.ours ? 'text-white' : ''}`}>Watch out for</dt>
+                <dd class={`mt-1 leading-relaxed ${o.ours ? 'text-[#DCEBE9]' : 'text-[#4A5B5A]'}`}>{o.watchOut}</dd>
+              </div>
+              <div>
+                <dt class={`font-semibold ${o.ours ? 'text-white' : ''}`}>Price for 5 users</dt>
+                <dd class={`mt-1 leading-relaxed ${o.ours ? 'text-[#DCEBE9]' : 'text-[#4A5B5A]'}`}>{o.price}</dd>
+              </div>
+            </dl>
+            <div class="mt-6 flex flex-wrap gap-3">
+              {o.ours && (
+                <a href={`${APP}/signup`} class="inline-flex items-center justify-center rounded-lg bg-white hover:bg-[#E3F2F0] text-[#0E3B3A] font-semibold px-5 py-3 no-underline transition-colors">Create free account</a>
+              )}
+              {o.vsSlug && (
+                <a href={`/compare/rectocrm-vs-${o.vsSlug}`} class={`inline-flex items-center rounded-lg px-1 py-3 font-medium no-underline hover:underline ${o.ours ? 'text-[#5FD3C6]' : 'text-[#0D9488]'}`}>
+                  {o.ours ? `RectoCRM vs ${subject.facts.name} in detail →` : `RectoCRM vs ${o.name} →`}
+                </a>
+              )}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <Faqs faqs={page.faqs} />
+
+    <section class="max-w-6xl mx-auto px-6 pb-16">
+      <h2 class="text-xl font-semibold">Related</h2>
+      <div class="mt-4 flex flex-wrap gap-3">
+        {otherPages.map((a) => (
+          <a href={`/alternatives/${a.slug}`} class="rounded-lg border border-[#C9DAD7] hover:border-[#0E3B3A] px-4 py-2 text-[15px] no-underline text-[#0E3B3A]">{bySlug(a.subject).facts.name} alternatives</a>
+        ))}
+        <a href="/compare" class="rounded-lg px-4 py-2 text-[15px] text-[#0D9488] no-underline hover:underline">All comparisons →</a>
+      </div>
+    </section>
+
+    <Disclosure sources={sources} />
+    <CtaBand />
+    <SiteFooter />
+  </div>
+</Base>

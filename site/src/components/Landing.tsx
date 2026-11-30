@@ -342,6 +342,7 @@ export function Landing() {
           RectoCRM © 2026
         </p>
         <div className="flex gap-6">
+          <a href="/compare" className="hover:text-[#0E3B3A] no-underline">Compare</a>
           <a href="/privacy" className="hover:text-[#0E3B3A] no-underline">Privacy</a>
           <a href="/terms" className="hover:text-[#0E3B3A] no-underline">Terms</a>
           <a href={`mailto:${CONTACT}`} className="hover:text-[#0E3B3A] no-underline">{CONTACT}</a>

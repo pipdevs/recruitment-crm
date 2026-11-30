@@ -1,0 +1,12 @@
+{
+  "cleanUrls": true,
+  "redirects": [
+    { "source": "/login", "destination": "https://app.rectocrm.com/login", "permanent": true },
+    { "source": "/signup", "destination": "https://app.rectocrm.com/signup", "permanent": true },
+    { "source": "/reset-password", "destination": "https://app.rectocrm.com/reset-password", "permanent": true },
+    { "source": "/invite/:token", "destination": "https://app.rectocrm.com/invite/:token", "permanent": true },
+    { "source": "/dashboard", "destination": "https://app.rectocrm.com/dashboard", "permanent": true },
+    { "source": "/:section(candidates|companies|jobs)/:id?", "destination": "https://app.rectocrm.com/:section/:id?", "permanent": true },
+    { "source": "/:page(applications|placements|tasks|notes|contacts|team|billing)", "destination": "https://app.rectocrm.com/:page", "permanent": true }
+  ]
+}

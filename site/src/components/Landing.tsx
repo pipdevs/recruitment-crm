@@ -184,6 +184,7 @@ export function Landing() {
           </a>
           <div className="flex items-center gap-4 sm:gap-6 whitespace-nowrap">
             <a href="#pricing" className="hidden sm:inline text-sm text-[#5B6E6C] hover:text-[#0E3B3A] no-underline">Pricing</a>
+            <a href="/compare" className="hidden sm:inline text-sm text-[#5B6E6C] hover:text-[#0E3B3A] no-underline">Compare</a>
             <a href={`${APP}/login`} className="text-sm text-[#5B6E6C] hover:text-[#0E3B3A] no-underline">Sign in</a>
             <a href={`${APP}/signup`} className="rounded-lg bg-[#0D9488] hover:bg-[#0F766E] text-white text-sm font-semibold px-4 py-2 no-underline transition-colors">
               <span className="sm:hidden">Sign up</span>
@@ -237,6 +238,7 @@ export function Landing() {
               </div>
             ))}
             <p className="text-xs text-[#5B6E6C]">Published list prices for 5 users, checked November 2026.</p>
+            <a href="/compare" className="text-sm font-medium text-[#0D9488] no-underline hover:underline">See how RectoCRM compares, feature by feature →</a>
           </div>
         </div>
       </section>
